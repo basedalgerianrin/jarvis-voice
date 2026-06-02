@@ -1,0 +1,7 @@
+venv/
+.env
+*.pem
+*.cer
+audit.log
+__pycache__/
+*.pyc
