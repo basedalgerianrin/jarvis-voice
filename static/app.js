@@ -74,36 +74,63 @@ function showStartOverlay() {
         <p class="pin-title">JARVIS</p>
         <button class="start-btn" id="startBtn">Tap to start</button>
     `;
-    document.getElementById('startBtn').addEventListener('click', async () => {
+    document.getElementById('startBtn').addEventListener('click', () => {
         const btn = document.getElementById('startBtn');
         btn.textContent = 'Starting...';
+        btn.disabled = true;
 
-        // Mic + audio unlock in direct user gesture
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            stream.getTracks().forEach(t => t.stop());
-        } catch (e) {
-            btn.textContent = 'Mic denied — tap again';
-            return;
-        }
-
+        // Create speaker immediately in gesture context (sync — never await)
         speaker = new Audio();
         speaker.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
-        await speaker.play().catch(e => console.error("Speaker unlock:", e));
+        speaker.play().catch(() => {});
 
-        await startSession();
+        // Mic unlock — with 5s timeout so it never hangs
+        const micTimeout = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('timeout')), 5000)
+        );
+
+        Promise.race([
+            navigator.mediaDevices.getUserMedia({ audio: true }),
+            micTimeout
+        ]).then(stream => {
+            stream.getTracks().forEach(t => t.stop());
+            startSession();
+        }).catch(e => {
+            if (e.message === 'timeout') {
+                // Mic prompt hung — proceed anyway, VAD will retry
+                startSession();
+            } else {
+                btn.textContent = 'Mic denied — tap again';
+                btn.disabled = false;
+            }
+        });
     });
 }
 
-async function startSession() {
+function startSession() {
     pinScreen.style.display = 'none';
     session.style.display = 'flex';
     connect();
-    setTimeout(async () => await initVAD(), 800);
+    waitForVADThenInit(); // non-blocking — polls for async scripts
     setState('idle');
     micActive = true;
     pauseBtn.textContent = 'Pause';
     pauseBtn.classList.remove('paused');
+}
+
+function waitForVADThenInit(attempt = 0) {
+    // VAD scripts load async — poll until ready, then init
+    if (window.vad && window.vad.MicVAD) {
+        initVAD();
+        return;
+    }
+    if (attempt > 20) {
+        // 10 seconds passed, scripts never loaded — use fallback
+        console.warn('VAD scripts never loaded, using tap-to-talk');
+        setupFallback();
+        return;
+    }
+    setTimeout(() => waitForVADThenInit(attempt + 1), 500);
 }
 
 // === WebSocket ===
