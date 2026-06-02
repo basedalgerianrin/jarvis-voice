@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="JARVIS">
+    <meta name="theme-color" content="#000000">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/static/icon-192.png">
+    <title>JARVIS</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- PIN Screen -->
+    <div class="screen" id="pinScreen">
+        <div class="pin-container">
+            <div class="pin-orb">
+                <div class="start-ring"></div>
+            </div>
+            <p class="pin-title">JARVIS</p>
+            <div class="pin-dots" id="pinDots">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+            <p class="pin-error" id="pinError"></p>
+            <div class="pin-pad">
+                <button class="pin-key" data-key="1">1</button>
+                <button class="pin-key" data-key="2">2</button>
+                <button class="pin-key" data-key="3">3</button>
+                <button class="pin-key" data-key="4">4</button>
+                <button class="pin-key" data-key="5">5</button>
+                <button class="pin-key" data-key="6">6</button>
+                <button class="pin-key" data-key="7">7</button>
+                <button class="pin-key" data-key="8">8</button>
+                <button class="pin-key" data-key="9">9</button>
+                <button class="pin-key empty"></button>
+                <button class="pin-key" data-key="0">0</button>
+                <button class="pin-key del" data-key="del">&larr;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Session -->
+    <div class="screen" id="session" style="display:none">
+        <div class="orb-container">
+            <div class="orb" id="orb">
+                <div class="orb-core"></div>
+                <div class="orb-ring ring-1"></div>
+                <div class="orb-ring ring-2"></div>
+                <div class="orb-ring ring-3"></div>
+            </div>
+        </div>
+        <div class="transcript-area" id="transcriptArea">
+            <p class="label" id="stateLabel">Listening...</p>
+            <p class="transcript" id="transcript"></p>
+            <button class="pause-btn" id="pauseBtn">Pause</button>
+        </div>
+    </div>
+
+    <!-- VAD CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.18/dist/bundle.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+}
+
+.screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100dvh;
+    padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+}
+
+/* ===== PIN Screen ===== */
+.pin-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.pin-orb {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #5b4fff, #2a1a6e 70%, #0d0820);
+    position: relative;
+}
+
+.start-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(108, 99, 255, 0.3);
+    animation: breathe 3s ease-in-out infinite;
+}
+
+@keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.08); opacity: 0.6; }
+}
+
+.pin-title {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: #555;
+    text-transform: uppercase;
+}
+
+.pin-dots {
+    display: flex;
+    gap: 16px;
+    margin: 8px 0;
+}
+
+.dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid #333;
+    transition: all 0.15s ease;
+}
+
+.dot.filled {
+    background: #5b4fff;
+    border-color: #5b4fff;
+}
+
+.dot.error {
+    border-color: #f87171;
+    animation: shake 0.3s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+.pin-error {
+    font-size: 12px;
+    color: #f87171;
+    height: 18px;
+}
+
+.pin-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    gap: 12px;
+}
+
+.pin-key {
+    width: 72px;
+    height: 52px;
+    border-radius: 12px;
+    border: none;
+    background: #111;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 300;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.1s;
+}
+
+.pin-key:active {
+    background: #222;
+}
+
+.pin-key.empty {
+    background: transparent;
+    pointer-events: none;
+}
+
+.pin-key.del {
+    font-size: 18px;
+    color: #888;
+}
+
+/* ===== Voice Session ===== */
+.orb-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.orb {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.orb-core {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #5b4fff, #2a1a6e 70%, #0d0820);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.orb-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(108, 99, 255, 0.15);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.ring-1 { inset: -12px; }
+.ring-2 { inset: -28px; }
+.ring-3 { inset: -46px; }
+
+/* Paused */
+.orb.paused .orb-core {
+    background: radial-gradient(circle at 40% 35%, #2a2255, #150d35 70%, #080412);
+    box-shadow: 0 0 10px rgba(91, 79, 255, 0.05);
+    transform: scale(0.95);
+}
+
+/* Idle */
+.orb.idle .orb-core {
+    animation: breathe-core 3s ease-in-out infinite;
+}
+
+@keyframes breathe-core {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(91, 79, 255, 0.15); }
+    50% { transform: scale(1.03); box-shadow: 0 0 50px rgba(91, 79, 255, 0.25); }
+}
+
+/* Listening */
+.orb.listening .orb-core {
+    animation: listen-pulse 0.8s ease-in-out infinite;
+    box-shadow: 0 0 60px rgba(91, 79, 255, 0.4);
+}
+
+.orb.listening .orb-ring {
+    opacity: 1;
+    animation: ring-expand 1.5s ease-out infinite;
+}
+
+.orb.listening .ring-2 { animation-delay: 0.3s; }
+.orb.listening .ring-3 { animation-delay: 0.6s; }
+
+@keyframes listen-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+@keyframes ring-expand {
+    0% { transform: scale(0.9); opacity: 0.5; }
+    100% { transform: scale(1.3); opacity: 0; }
+}
+
+/* Thinking */
+.orb.thinking .orb-core {
+    animation: think-glow 2s ease-in-out infinite;
+    background: radial-gradient(circle at 40% 35%, #7b6cff, #3a2a8e 70%, #1a1040);
+}
+
+@keyframes think-glow {
+    0%, 100% { box-shadow: 0 0 40px rgba(123, 108, 255, 0.3); transform: scale(1); }
+    50% { box-shadow: 0 0 70px rgba(123, 108, 255, 0.5); transform: scale(1.02); }
+}
+
+/* Speaking */
+.orb.speaking .orb-core {
+    background: radial-gradient(circle at 40% 35%, #8b7fff, #4a3aae 70%, #2a1a6e);
+    animation: speak-pulse 0.6s ease-in-out infinite;
+    box-shadow: 0 0 80px rgba(139, 127, 255, 0.5);
+}
+
+.orb.speaking .orb-ring {
+    opacity: 1;
+    border-color: rgba(139, 127, 255, 0.3);
+    animation: speak-ring 1s ease-out infinite;
+}
+
+.orb.speaking .ring-2 { animation-delay: 0.2s; }
+.orb.speaking .ring-3 { animation-delay: 0.4s; }
+
+@keyframes speak-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+}
+
+@keyframes speak-ring {
+    0% { transform: scale(1); opacity: 0.4; }
+    100% { transform: scale(1.2); opacity: 0; }
+}
+
+/* Transcript */
+.transcript-area {
+    padding-bottom: 60px;
+    text-align: center;
+    min-height: 100px;
+}
+
+.label {
+    font-size: 13px;
+    color: #555;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    transition: color 0.3s;
+}
+
+.label.active { color: #888; }
+
+.transcript {
+    font-size: 17px;
+    color: #ccc;
+    line-height: 1.5;
+    max-width: 320px;
+    margin: 0 auto;
+    min-height: 24px;
+}
+
+.start-btn {
+    margin-top: 24px;
+    padding: 14px 40px;
+    border-radius: 28px;
+    border: 1.5px solid #5b4fff;
+    background: transparent;
+    color: #5b4fff;
+    font-size: 16px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.start-btn:active {
+    background: rgba(91, 79, 255, 0.15);
+}
+
+.pause-btn {
+    margin-top: 20px;
+    padding: 8px 28px;
+    border-radius: 20px;
+    border: 1px solid #333;
+    background: transparent;
+    color: #666;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.pause-btn:active {
+    background: #111;
+}
+
+.pause-btn.paused {
+    border-color: #5b4fff;
+    color: #5b4fff;
+}
