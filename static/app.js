@@ -203,16 +203,36 @@ orb.addEventListener('click', () => {
     }
 });
 
-// === Pause button = toggle mic ===
-pauseBtn.addEventListener('click', () => {
+// === Pause button = toggle mic (fully release/reacquire mic hardware) ===
+pauseBtn.addEventListener('click', async () => {
     micActive = !micActive;
     if (micActive) {
-        if (myVad) myVad.start();
+        // Reacquire mic — re-init VAD with fresh mic stream
+        pauseBtn.textContent = 'Starting...';
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            stream.getTracks().forEach(t => t.stop()); // just unlock, VAD gets its own
+        } catch (e) {
+            console.error('Mic reacquire failed:', e);
+            micActive = false;
+            pauseBtn.textContent = 'Resume';
+            return;
+        }
+        if (myVad) {
+            myVad.start();
+        } else {
+            waitForVADThenInit();
+        }
         pauseBtn.textContent = 'Pause';
         pauseBtn.classList.remove('paused');
         if (currentState === 'paused') setState('idle');
     } else {
-        if (myVad) myVad.pause();
+        // Fully destroy VAD — releases mic hardware (saves battery)
+        if (myVad) {
+            myVad.pause();
+            try { myVad.destroy(); } catch (e) {}
+            myVad = null;
+        }
         pauseBtn.textContent = 'Resume';
         pauseBtn.classList.add('paused');
         if (currentState === 'idle' || currentState === 'listening') setState('paused');
